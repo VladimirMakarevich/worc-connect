@@ -1,36 +1,39 @@
 ---
 name: implement
-description: Implement a task in worc-connect end to end — a phase of a spec folder under docs/backlog/, or a change the user describes — with tests and docs in the same change and the full gate green. Use when the user says "implement X", "do phase NN", "реализуй".
+description: Implement a task in the project end to end — a spec's plan phase or a plain request — under the project's own rules, then run its lint / build / tests and a code review. Checks the code for a refactor first only when asked with --refactor. Use when the user says "implement X", "build phase 2 of the spec", "do this task", "реализуй", "сделай задачу".
+argument-hint: "[--refactor[=<what to check>]] <task or spec phase>"
 ---
 
 # implement
 
-Implement the task in this repository end to end: the code, the tests, the docs it makes stale, and a green gate.
+## Project rules
 
-Strictly follow the project rules — they are mandatory, not advisory:
+Strictly follow the project's rules. Find them before writing code. Every path below is from the repository root, not from this skill's folder. Read whichever of these exist:
 
-- [architecture](../../../.agents/rules/architecture.md) — the invariants that must not be violated
-- [coding-style](../../../.agents/rules/coding-style.md) — Python style, comments, cross-platform
-- [security](../../../.agents/rules/security.md) — untrusted issue text, credentials, the worc envelope
-- [git-workflow](../../../.agents/rules/git-workflow.md) — branches, commits, PRs
-- [testing](../../../.agents/rules/testing.md) — what to test and how
+1. `CLAUDE.md` / `AGENTS.md`, and the rule files they point to.
+2. The rules index `.rules/README.md`, and each rule file it lists as applying to this task: always, or when the task touches what the index names.
+3. `CONTRIBUTING.md`, `.cursor/rules/`, `.github/copilot-instructions.md`, a `docs/` folder of guidelines.
+
+Whatever the files are called, look for rules on architecture, coding style, refactoring, git workflow, security, and testing. When the task writes or changes text a user reads, the content rules apply as well: values and philosophy, tone of voice, marketing.
+
+If none of these exist, follow the conventions the code around the change already follows, and say in your report that the project has no written rules. If the `init-rules` skill is installed, offer it once, at the end, to write down the conventions you followed.
 
 ## Before writing code
 
-1. **Find the contract.** If the task is a phase of a spec folder, the phase document (`docs/backlog/<slug>/plan/NN-*.md`) is the contract: its steps, its files, its invariants, its acceptance. Read the folder's `design.md` and `acceptance-criteria.md` with it, and the whole [backlog index](../../../docs/backlog/README.md) if the slug is unclear.
-2. **Read the code before changing it** — the modules the phase names, plus their tests. The code is the source of truth; a spec document that disagrees with it is a discrepancy to raise, not a licence.
-3. **Branch off `main`** (`feat/…`, `fix/…`, `chore/…`, `docs/…`) — never work on `main` directly.
+1. **Find what you are building.** If the task is a phase of a spec folder (`docs/tasks/<slug>/plan/NN-*.md`, or wherever the project keeps specs), that phase is the contract: read it with the folder's `design.md` and `acceptance-criteria.md`. If the scope is still unclear, ask before writing code.
+2. **Check for a refactor — only when asked.** The operator asks for it explicitly: `--refactor` in the arguments, optionally with what to check (`--refactor=src/billing`), or the same request in plain words. Without it, skip this step and go straight to the implementation; don't assess on your own initiative.
 
-## While implementing
+   When asked, run the [assess-refactor](../assess-refactor/SKILL.md) skill — in a read-only sub-agent if you can start one, so its reading stays out of this context. Its brief is all it knows: the task in a few lines, what the operator asked to check (or, with a bare `--refactor`, where the task lands), and the spec if there is one. Without `assess-refactor`, answer the same question briefly yourself: is that code fit to build on?
 
-- Minimal, focused changes in the style of the surrounding code. No drive-by refactors.
-- **Modules and functions stay small.** When `python tools/size_gate.py` or a ruff `PLR` ratchet fires, split along a real seam — never raise a number, never add a per-file ignore.
-- The invariants win over convenience: the core imports no concrete adapter, the only write into worc is `tasks/preparing/<id>.md` + `worc promote`, no agent runtime, the gate fails closed, item text goes nowhere but the task body, `gh` and `worc` are argv resolved with `shutil.which`, and everything works on Windows and POSIX.
-- Behavior change ⇒ tests in the same change; integration coverage drives the fake `gh` / fake `worc` ([/fake-cli](../fake-cli/SKILL.md)), never the real binaries. Run them with [/test](../test/SKILL.md) as you go.
-- Docs change with the code, in the same commit: [README.md](../../../README.md), [docs/configuration.md](../../../docs/configuration.md), [.agents/rules/](../../../.agents/rules/architecture.md), `docs/backlog/`, and anything shipped under `src/worc_connect/packaged/`.
+   Act on the verdict. If it calls for a refactor first, do that bounded, behavior-preserving refactor, then build the task on top of it — both land together as one finished task.
+
+## Implement the task
+
+Build it under the rules above, with the tests and docs the change needs.
 
 ## Finish
 
-- [/run-checks](../run-checks/SKILL.md) green — every check, not the convenient ones. Never declare green on a red gate.
-- Tick the phase off in its plan document and the folder `README.md` when the work lands.
-- Commit only when the user asks, with an imperative subject, scoped staging (never `git add .`), and **no agent-attribution trailer or footer**.
+1. **Run the project's gates** — the lint, build, and test commands its rules name, or that its manifest and CI define — and meet its definition of done. Never call the task done on a red gate.
+2. **Invoke the `/code-review` skill using subagents**, and act on what it finds.
+3. If the task was a spec phase, mark the phase done in the plan.
+4. **Report honestly:** what ran and passed, what failed or did not run and why, and the refactor verdict if a check was asked for.

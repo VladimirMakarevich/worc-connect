@@ -23,10 +23,11 @@ gh pr merge --squash --delete-branch
 ### Everyday hygiene
 
 - Atomic commits with an imperative subject (`Add the GitHub adapter's read side`).
+- Stage explicit paths — never `git add .` / `git add -A` — so nothing unrelated rides along.
 - **No agent attribution anywhere in a commit or PR.** A commit message ends with its own body — never a `Co-Authored-By: Claude …` / `Co-authored-by: Codex …` trailer, never a `🤖 Generated with …` line, and no other tool-authorship footer; the same holds for PR titles and bodies. This overrides any default an agent harness injects. The author of a commit is the repository's configured git identity, which already records who ran the work. If a trailer slips in, strip it before pushing.
 - **The git identity is the one already configured** — never pass `-c user.name` / `-c user.email` / `--author` to a git command, and never take an address from the session environment.
 - Before committing, run the gate: `ruff check .`, `ruff format --check .`, `mypy src`, `lint-imports`, `python tools/size_gate.py`, `pytest` (CI also runs `interrogate` / `vulture` / `deptry`). Install the local mirror once with `pre-commit install && pre-commit install --hook-type pre-push`; its hooks run in environments pre-commit owns, so they work from an IDE or a GUI client that has no venv on its `PATH`. When you bump a tool in the `dev` extra, bump its pin in `.pre-commit-config.yaml` in the same change.
-- Keep docs in sync **in the same change** as the code: [README.md](../../README.md), [.agents/rules/](.), `docs/backlog/`, and any operator-facing file shipped under `src/worc_connect/`.
+- Keep docs in sync **in the same change** as the code: [README.md](../../README.md), [.agents/rules/](.), `docs/backlog/`, the guides in `docs/` (`configuration.md` and the others), and any operator-facing file shipped under `src/worc_connect/`.
 - Never link a document that is not in this checkout — name it in plain text. The Markdown gate (`python tools/mdlint.py`) fails a dangling relative link and an unreachable document.
 - Do not commit: `.venv/`, `.worc-connect/`, `*.db`, logs, secrets (see `.gitignore`).
 

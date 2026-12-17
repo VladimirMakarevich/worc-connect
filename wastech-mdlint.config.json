@@ -12,7 +12,21 @@
     "docs/**/*.md" // the task queue and, later, the connector's own documentation
   ],
 
-  "exclude": [],
+  // Skills installed from wastech-skills (`npx skills`, pinned in skills-lock.json) are vendored:
+  // copied into .claude/skills as is, never edited here, and linted once, in their own repository.
+  // Their templates also hold placeholder links on purpose. The project's own skills stay linted.
+  "exclude": [
+    ".claude/skills/assess-refactor/**",
+    ".claude/skills/handoff/**",
+    ".claude/skills/implement/**",
+    ".claude/skills/init-rules/**",
+    ".claude/skills/interview/**",
+    ".claude/skills/interview-to-spec/**",
+    ".claude/skills/mermaid-visualize/**",
+    ".claude/skills/park/**",
+    ".claude/skills/spec-task/**",
+    ".claude/skills/visualize/**"
+  ],
 
   // Every rule below reports ZERO over this corpus today, so any output at all means a new problem
   // rather than an old one. A rule is added only once it measures zero and only when it guards an
